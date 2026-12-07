@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Management System - Mgandini</title>
+  <style>
+    /* Reset & Base */
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      background-color: #f3f4f6;
+      color: #111827;
+      text-align: center;
+    }
+
+    /* Main Landing Section */
+    .hero-section {
+      max-width: 720px;
+      margin: 0 auto 32px auto;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-section h1 {
+      text-transform: capitalize;
+      margin-bottom: 8px;
+    }
+
+    .hero-section img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      margin: 20px auto;
+      display: block;
+    }
+
+    /* Book Now Trigger Button */
+    .book-now-btn {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .book-now-btn:hover {
+      background-color: #15803d;
+    }
+
+    .book-now-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Saved Bookings Dashboard Section */
+    .bookings-dashboard {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      text-align: left;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .clear-all-btn {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .clear-all-btn:hover {
+      background-color: #dc2626;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .delete-btn {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background-color: #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #6b7280;
+      padding: 24px 0;
+      font-size: 14px;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    /* Modal Box */
+    .modal-content {
+      background-color: #f9fafb;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 16px;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalFadeIn 0.25s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Close (X) Button */
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: #6b7280;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: #111827;
+    }
+
+    /* Two-Column Booking Layout */
+    .booking-container {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      margin-top: 10px;
+    }
+
+    .form-card, .summary-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #111827;
+    }
+
+    h3 {
+      margin-top: 0;
+      font-size: 16px;
+      color: #374151;
+    }
+
+    /* Inputs & Add-ons */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .addon-item:hover {
+      border-color: #111827;
+    }
+
+    .addon-text {
+      flex: 1;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .addon-text small {
+      display: block;
+      color: #6b7280;
+      font-weight: 400;
+    }
+
+    .addon-price {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Summary Sidebar */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    .summary-row.total {
+      font-size: 18px;
+      color: #111827;
+      margin-top: 12px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #e5e7eb;
+      margin: 16px 0;
+    }
+
+    .cta-button {
+      width: 100%;
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    .cta-button:hover {
+      background-color: #15803d;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .booking-container, .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .summary-card {
+  max-width: 380px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.summary-card h3 {
+  margin-top: 0;
+  font-size: 18px;
+  color: #111827;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.summary-row.total {
+  font-size: 18px;
+  color: #111827;
+  margin-top: 12px;
+}
+
+.summary-card hr {
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+  margin: 14px 0;
+}
+
+.cta-button {
+  width: 100%;
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.cta-button:hover {
+  background-color: #15803d;
+}
+/* Parent container holding the form (left) and summary (right) */
+.booking-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Left Form Area */
+.booking-form {
+  flex: 1;
+}
+
+/* Right Corner Summary Aside */
+.summary-sidebar {
+  width: 340px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 20px; /* Keeps it pinned in the top-right corner when scrolling */
+  margin-left: auto;
+}
+
+/* Card Styling Inside Aside */
+.summary-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Mobile Responsive: Stack below form on small screens */
+@media (max-width: 768px) {
+  .booking-container {
+    flex-direction: column;
+  }
+
+  .summary-sidebar {
+    width: 100%;
+    position: static;
+  }
+}
+
+/* Footer */
+footer {
+    background: #333;
+    color: #fff;
+    padding: 20px 0;
+    text-align: center;
+}
+
+footer nav ul {
+    padding: 0;
+    list-style: none;
+}
+
+footer nav ul li {
+    display: inline;
+    margin: 0 10px;
+}
+
+footer nav ul li a {
+    color: #fff;
+    text-decoration: none;
+}
+
+footer .social-media a {
+    display: inline-block;
+    margin: 0 5px;
+    color: #fff;
+    /* Add additional styles for social media icons if using images or font icons */
+}
+
+footer p {
+    margin: 10px 0;
+}
+
+footer a {
+    color: #fff;
+    text-decoration: underline; /* Consider removing underline if using buttons for CTA */
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="hero-section">
+    <h1><i>Mgandini</i></h1>
+    <p><i>The best times are always found when friends and family gather round</i></p>
+    <img src="mgandini.jpg" alt="Mgandini" width="680" height="380">
+    <button id="open-booking-modal" class="book-now-btn">BOOK NOW</button>
+  </div>
+
+  <!-- Saved Reservations Section -->
+  <section class="bookings-dashboard">
+    <div class="dashboard-header">
+      <h2 style="margin: 0;">Saved Reservations</h2>
+      <button id="clear-all-bookings" class="clear-all-btn" style="display: none;">Clear All</button>
+    </div>
+    <div class="table-wrapper">
+      <table id="bookings-table">
+        <thead>
+          <tr>
+            <th>Guest Name</th>
+            <th>Email</th>
+            <th>Guests</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Time</th>
+            <th>Add-ons</th>
+            <th>Total Due</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-list">
+          <!-- Populated dynamically via JavaScript -->
+        </tbody>
+      </table>
+      <div id="empty-bookings-msg" class="empty-state">No bookings recorded yet. Click "BOOK NOW" above to add a reservation.</div>
+    </div>
+  </section>
+
+  <!-- Modal Overlay -->
+  <div id="booking-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <button id="close-booking-modal" class="close-btn" aria-label="Close modal">&times;</button>
+
+      <form id="reservation-form">
+        <div class="booking-container">
+          <main class="booking-form">
+            <h2>Hotel Reservation</h2>
+
+            <div class="form-card">
+              <h3>Guest Information</h3>
+              <div class="input-grid">
+                <div class="input-group">
+                  <label for="name">Full Name</label>
+                  <input type="text" name="name" id="name" required placeholder="Tempo">
+                </div>
+                <div class="input-group">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" name="email" required placeholder="example@mail.com">
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="guests">Number of Guests</label>
+                <input type="number" name="guests" id="guests" min="1" max="2000" value="1" required>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h3>Stay &amp; Event Details</h3>
+              <div class="input-grid">
+                <div class="input-group">
+                  <label for="checkin">Check-in Date</label>
+                  <input type="date" name="checkin" id="checkin" required>
+                </div>
+                <div class="input-group">
+                  <label for="checkout">Check-out Date</label>
+                  <input type="date" name="checkout" id="checkout" required>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="start-time">Start Time / Arrival Time</label>
+                <input type="time" id="start-time" name="start-time" required>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+  <h3>Booking Summary</h3>
+
+  <div class="summary-row">
+    <span>Guest Name</span>
+    <strong id="summary-name">Tempo</strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Check-in &amp; Out</span>
+    <span id="summary-dates">15 Nov – 17 Nov 2026</span>
+  </div>
+
+  <div class="summary-row">
+    <span>Guests</span>
+    <span id="summary-guests">2 Guests</span>
+  </div>
+
+  <hr>
+
+  <div class="summary-row">
+    <span>Base Booking Fee</span>
+    <span>Ksh 50,000</span>
+  </div>
+
+  <div class="summary-row">
+    <span>Add-ons</span>
+    <span id="addon-total">Ksh 0</span>
+  </div>
+
+  <hr>
+
+  <div class="summary-row total">
+    <strong>Total Due</strong>
+    <strong id="total-price">Ksh 50,000</strong>
+  </div>
+
+  <button type="submit" class="cta-button">Confirm Booking</button>
+</div>
+
+
+<!-- 1. WRAP YOUR EXISTING FORM LIKE THIS -->
+<div id="step-booking">
+  <form id="reservation-form">
+    <!-- ... keep all your existing form fields & Confirm Booking button here ... -->
+  </form>
+</div>
+
+<!-- 2. PASTE THIS PAYMENT SECTION RIGHT BELOW IT -->
+<div id="step-payment" style="display: none;">
+  <button type="button" id="back-to-booking" class="back-btn">&larr; Back</button>
+  <h2>Complete Payment</h2>
+
+  <div class="form-card">
+    <div class="summary-row total">
+      <span>Amount Due:</span>
+      <strong id="pay-total-amount" style="color: #16a34a;">Ksh 50,000</strong>
+    </div>
+
+    <div class="input-group" style="margin-top: 16px;">
+      <label for="payment-method">Payment Method</label>
+      <select id="payment-method" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+        <option value="M-Pesa">M-Pesa Express</option>
+        <option value="Card">Credit / Debit Card</option>
+        <option value="Cash on Arrival">Pay on Arrival</option>
+      </select>
+    </div>
+
+    <div id="mpesa-box" class="input-group">
+      <label for="mpesa-phone">M-Pesa Phone Number</label>
+      <input type="tel" id="mpesa-phone" placeholder="0712 345 678">
+    </div>
+
+    <div id="card-box" class="input-group" style="display: none;">
+      <label for="card-number">Card Number</label>
+      <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+    </div>
+
+    <button type="button" id="pay-now-btn" class="cta-button">Pay &amp; Finish Booking</button>
+  </div>
+</div>
+
+
+
+
+
+              <script>document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("booking-modal");
+  const openBtn = document.getElementById("open-booking-modal");
+  const closeBtn = document.getElementById("close-booking-modal");
+  const form = document.getElementById("reservation-form");
+
+  const soundcheckCheckbox = document.getElementById("early-soundcheck");
+  const addonTotalEl = document.getElementById("addon-total");
+  const totalPriceEl = document.getElementById("total-price");
+  const baseFee = 50000;
+
+  // Dashboard Elements
+  const bookingsList = document.getElementById("bookings-list");
+  const bookingsTable = document.getElementById("bookings-table");
+  const emptyMsg = document.getElementById("empty-bookings-msg");
+  const clearAllBtn = document.getElementById("clear-all-bookings");
+  const STORAGE_KEY = "mgandini_bookings";
+
+  // Load saved bookings from localStorage
+  const getBookings = () => {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  };
+
+  // Save bookings to localStorage
+  const saveBookings = (bookings) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  };
+
+  // Render bookings table
+  const renderBookings = () => {
+    const bookings = getBookings();
+    bookingsList.innerHTML = "";
+
+    if (bookings.length === 0) {
+      bookingsTable.style.display = "none";
+      emptyMsg.style.display = "block";
+      clearAllBtn.style.display = "none";
+      return;
+    }
+
+    bookingsTable.style.display = "table";
+    emptyMsg.style.display = "none";
+    clearAllBtn.style.display = "inline-block";
+
+    bookings.forEach((booking) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><strong>${booking.name}</strong></td>
+        <td>${booking.email}</td>
+        <td>${booking.guests}</td>
+        <td>${booking.checkin}</td>
+        <td>${booking.checkout}</td>
+        <td>${booking.startTime}</td>
+        <td>${booking.addon ? "Early Soundcheck" : "None"}</td>
+        <td><strong>Ksh ${booking.total.toLocaleString()}</strong></td>
+        <td><button class="delete-btn" data-id="${booking.id}">Delete</button></td>
+      `;
+      bookingsList.appendChild(row);
+    });
+  };
+
+  // Open Modal
+  openBtn.addEventListener("click", () => {
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  });
+
+  // Close Modal
+  const closeModal = () => {
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  closeBtn.addEventListener("click", closeModal);
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("active")) {
+      closeModal();
+    }
+  });
+
+  // Live Price Calculator
+  const updatePriceDisplay = () => {
+    const addonCost = soundcheckCheckbox.checked ? parseInt(soundcheckCheckbox.value, 10) : 0;
+    const finalTotal = baseFee + addonCost;
+    addonTotalEl.textContent = `Ksh ${addonCost.toLocaleString()}`;
+    totalPriceEl.textContent = `Ksh ${finalTotal.toLocaleString()}`;
+    return finalTotal;
+  };
+
+  soundcheckCheckbox.addEventListener("change", updatePriceDisplay);
+
+  // Save Booking on Form Submit
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const newBooking = {
+      id: Date.now(),
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      guests: document.getElementById("guests").value,
+      checkin: document.getElementById("checkin").value,
+      checkout: document.getElementById("checkout").value,
+      startTime: document.getElementById("start-time").value,
+      addon: soundcheckCheckbox.checked,
+      total: updatePriceDisplay()
+    };
+
+    const bookings = getBookings();
+    bookings.push(newBooking);
+    saveBookings(bookings);
+    renderBookings();
+
+    form.reset();
+    updatePriceDisplay();
+    closeModal();
+  });
+
+  // Delete Single Booking
+  bookingsList.addEventListener("click", (e) => {
+    if (e.target.classList.contains("delete-btn")) {
+      const idToDelete = Number(e.target.getAttribute("data-id"));
+      const updatedBookings = getBookings().filter((b) => b.id !== idToDelete);
+      saveBookings(updatedBookings);
+      renderBookings();
+    }
+  });
+
+  // Clear All Bookings
+  clearAllBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to delete all saved bookings?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderBookings();
+    }
+  });
+
+  // Initial render on page load
+  renderBookings();
+});
+</script>
+
+
+
+
+<script>let pendingBooking = null;
+
+const stepBooking = document.getElementById("step-booking");
+const stepPayment = document.getElementById("step-payment");
+const backBtn = document.getElementById("back-to-booking");
+const paymentMethodSelect = document.getElementById("payment-method");
+const mpesaBox = document.getElementById("mpesa-box");
+const cardBox = document.getElementById("card-box");
+const payNowBtn = document.getElementById("pay-now-btn");
+
+// 1. Pressing "Confirm Booking" hides the form and brings up Payment
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  pendingBooking = {
+    id: Date.now(),
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    guests: document.getElementById("guests").value,
+    checkin: document.getElementById("checkin").value,
+    checkout: document.getElementById("checkout").value,
+    startTime: document.getElementById("start-time").value,
+    addon: soundcheckCheckbox.checked,
+    total: updatePriceDisplay()
+  };
+
+  document.getElementById("pay-total-amount").textContent = `Ksh ${pendingBooking.total.toLocaleString()}`;
+
+  // Switch from Booking Form to Payment Screen
+  stepBooking.style.display = "none";
+  stepPayment.style.display = "block";
+});
+
+// 2. Toggle M-Pesa vs Card input fields
+paymentMethodSelect.addEventListener("change", () => {
+  const method = paymentMethodSelect.value;
+  mpesaBox.style.display = method === "M-Pesa" ? "block" : "none";
+  cardBox.style.display = method === "Card" ? "block" : "none";
+});
+
+// 3. Back button returns to the booking form
+backBtn.addEventListener("click", () => {
+  stepPayment.style.display = "none";
+  stepBooking.style.display = "block";
+});
+
+// 4. Pressing "Pay & Finish Booking" saves the booking and closes the modal
+payNowBtn.addEventListener("click", () => {
+  if (!pendingBooking) return;
+
+  const method = paymentMethodSelect.value;
+  if (method === "M-Pesa" && !document.getElementById("mpesa-phone").value.trim()) {
+    alert("Please enter your M-Pesa phone number.");
+    return;
+  }
+  if (method === "Card" && !document.getElementById("card-number").value.trim()) {
+    alert("Please enter your card number.");
+    return;
+  }
+
+  pendingBooking.paymentMethod = method;
+
+  // Save to your existing reservations list
+  const bookings = getBookings();
+  bookings.push(pendingBooking);
+  saveBookings(bookings);
+  renderBookings();
+
+  // Reset back to Step 1 and close modal
+  form.reset();
+  updatePriceDisplay();
+  stepPayment.style.display = "none";
+  stepBooking.style.display = "block";
+  pendingBooking = null;
+  closeModal();
+
+  alert(`Payment via ${method} confirmed! Booking saved.`);
+});
+</script>
+
+
+
+<footer>
+    <nav>
+        <ul>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="/terms-of-use.html">Terms of Use</a></li>
+        </ul>
+    </nav>
+    <div class="social-media">
+        <a href=" target="_blank" "rel="noopener noreferrer">Facebook</a>
+        <a href=" target="_blank" "rel="noopener noreferrer">Tweeter</a>
+        <a href=" target="_blank"" rel="noopener noreferrer">Instagram</a>
+    </div>
+    <div class="contact-info">
+        <p>Contact us at: <a href="mailto:contact@globaladventuresblog.com">contact@example-globaladventuresblog.com</a></p>
+    </div>
+    <div class="copyright">
+        <p>© 2026 TEMPO hotel management. All rights reserved.</p>
+    </div>
+</footer>
